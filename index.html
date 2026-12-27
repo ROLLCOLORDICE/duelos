@@ -17,25 +17,25 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background-color: #3a96f0;
+      background-color: #469cf2;
       background-image:
-        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 60%),
+        radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 62%),
         repeating-linear-gradient(
-          -28deg,
-          rgba(255, 255, 255, 0.06) 0px,
-          rgba(255, 255, 255, 0.06) 2px,
+          -26deg,
+          rgba(255, 255, 255, 0.08) 0px,
+          rgba(255, 255, 255, 0.08) 2px,
           transparent 2px,
-          transparent 44px
+          transparent 48px
         );
-      padding: 18px;
+      padding: 16px;
     }
 
     .board {
       width: 100%;
-      max-width: 560px;
-      padding: 24px 18px 28px;
-      border-radius: 18px;
-      background: linear-gradient(180deg, rgba(96, 179, 255, 0.65) 0%, rgba(56, 146, 240, 0.85) 100%);
+      max-width: 540px;
+      padding: 22px 18px 26px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(110, 186, 255, 0.72) 0%, rgba(62, 152, 244, 0.88) 100%);
       box-shadow: 0 14px 36px rgba(10, 45, 95, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
       text-align: center;
     }
@@ -44,7 +44,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .select-wrap {
@@ -58,9 +58,9 @@
       background: #ffffff;
       color: #1684f5;
       border: 2px solid #2b7cd3;
-      border-radius: 8px;
-      padding: 10px 30px 10px 12px;
-      font-size: 0.92rem;
+      border-radius: 10px;
+      padding: 11px 28px 11px 12px;
+      font-size: 0.9rem;
       font-weight: 800;
       letter-spacing: 0.3px;
       cursor: pointer;
@@ -71,7 +71,7 @@
     .select-wrap::after {
       content: "▾";
       position: absolute;
-      right: 11px;
+      right: 10px;
       top: 50%;
       transform: translateY(-50%);
       color: #1684f5;
@@ -80,74 +80,87 @@
     }
 
     .dice-stage {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 156px));
       justify-content: center;
-      align-items: center;
-      gap: 14px;
-      min-height: 124px;
-      margin-bottom: 18px;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .dice-stage.count-1 {
+      grid-template-columns: minmax(0, 168px);
+    }
+
+    .dice-stage.count-3 {
+      grid-template-columns: repeat(3, minmax(0, 140px));
+      gap: 10px;
     }
 
     .die-tile {
-      width: 104px;
-      height: 104px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
       background: #ffffff;
-      border-radius: 16px;
-      padding: 8px;
-      box-shadow: 0 6px 0 rgba(20, 74, 140, 0.35), 0 10px 20px rgba(0, 0, 0, 0.18);
+      border-radius: 22px;
+      padding: 11px;
+      box-shadow: 0 6px 0 rgba(16, 66, 128, 0.32), 0 10px 22px rgba(0, 0, 0, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.16s ease;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
 
     .die-tile.rolling {
-      animation: diceShake 0.14s infinite alternate ease-in-out;
+      animation: diceRoll 0.14s infinite alternate ease-in-out;
     }
 
     .die-tile.matched {
-      transform: translateY(-4px) scale(1.04);
-      box-shadow: 0 8px 0 rgba(20, 74, 140, 0.35), 0 0 0 3px #ffe600;
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 7px 0 rgba(16, 66, 128, 0.32), 0 0 0 3px #ffe91f;
     }
 
-    @keyframes diceShake {
-      0% { transform: rotate(-4deg) scale(0.96); }
-      100% { transform: rotate(4deg) scale(1.04); }
+    @keyframes diceRoll {
+      0% { transform: rotate(-5deg) scale(0.95); }
+      100% { transform: rotate(5deg) scale(1.05); }
     }
 
     .die-face {
       width: 100%;
       height: 100%;
-      border-radius: 11px;
+      border-radius: 16px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
-      padding: 11px;
+      padding: 14%;
       place-items: center;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.22);
     }
 
     .pip {
-      width: 15px;
-      height: 15px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: #ffffff;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28), inset 0 -1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .dice-stage.count-3 .pip {
+      width: 17px;
+      height: 17px;
     }
 
     .id-line {
       font-size: 1.45rem;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.92);
-      letter-spacing: 0.6px;
-      margin-bottom: 18px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.95);
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
       text-shadow: 0 2px 4px rgba(10, 48, 98, 0.35);
     }
 
-    .id-line span.id-label {
+    .id-line .id-label {
       font-size: 0.85rem;
-      font-weight: 600;
-      opacity: 0.85;
+      font-weight: 700;
+      opacity: 0.88;
       margin-right: 4px;
     }
 
@@ -156,9 +169,9 @@
       background: #ffffff;
       color: #1976d2;
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 13px 16px;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 4px 0 rgba(23, 82, 150, 0.35);
@@ -178,9 +191,9 @@
       background: #ffe91f;
       color: #ffffff;
       border: 2px solid #e0be00;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 14px 18px;
-      font-size: 1.35rem;
+      font-size: 1.38rem;
       font-weight: 900;
       letter-spacing: 0.8px;
       text-transform: uppercase;
@@ -202,8 +215,9 @@
 
     .status-strip {
       margin-top: 14px;
-      font-size: 0.88rem;
-      font-weight: 700;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
       color: #ffffff;
       text-shadow: 0 1px 3px rgba(12, 48, 96, 0.45);
       min-height: 22px;
@@ -273,6 +287,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
   </style>
 </head>
@@ -308,10 +323,10 @@
       </div>
     </div>
 
-    <div class="dice-stage" id="diceStage"></div>
+    <div class="dice-stage count-4" id="diceStage"></div>
 
     <div class="id-line">
-      <span class="id-label">ID:</span><span id="rollId">7DFjPjwEq3</span>
+      <span class="id-label">ID:</span><span id="rollId">2XOIc6dBRs</span>
     </div>
 
     <button type="button" class="history-btn" id="historyBtn">
@@ -382,7 +397,109 @@
       const historyList = document.getElementById('historyList');
 
       let rolling = false;
+      let audioCtx = null;
       const history = [];
+
+      function getAudioContext() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function playRollTick(stepIndex = 0) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33];
+        const freq = notes[stepIndex % notes.length];
+
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        overtone.type = 'sine';
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.055, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+
+        const overGain = ctx.createGain();
+        overGain.gain.setValueAtTime(0.018, now);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+
+        osc.connect(gain);
+        overtone.connect(overGain);
+        overGain.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + 0.1);
+        overtone.stop(now + 0.06);
+      }
+
+      function playDieLand(index = 0) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const base = 392 + index * 58;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(base * 1.18, now);
+        osc.frequency.exponentialRampToValueAtTime(base, now + 0.08);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+
+      function playResultChime(kind) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const chord =
+          kind === 'jackpot' ? [523.25, 659.25, 783.99, 1046.5] :
+          kind === 'win'     ? [523.25, 659.25, 783.99] :
+          kind === 'recolor' ? [440, 554.37, 659.25] :
+                               [392, 349.23, 329.63];
+
+        chord.forEach((freq, i) => {
+          const t = now + i * 0.075;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = kind === 'loss' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(kind === 'loss' ? 0.05 : 0.075, t + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.45);
+        });
+      }
 
       function rand() {
         const arr = new Uint32Array(1);
@@ -429,7 +546,10 @@
       }
 
       function renderDice(items, isRolling = false, chosenId = '') {
+        const count = items.length;
+        diceStage.className = `dice-stage count-${count}`;
         diceStage.innerHTML = '';
+
         items.forEach(item => {
           const tile = document.createElement('div');
           const isMatch = !isRolling && chosenId && item.color.id === chosenId;
@@ -459,10 +579,10 @@
         const count = Number(diceCountSelect.value);
         if (count === 4) {
           renderDice([
-            { color: COLORS[1], pips: 1 },
-            { color: COLORS[0], pips: 1 },
             { color: COLORS[3], pips: 1 },
-            { color: COLORS[0], pips: 1 }
+            { color: COLORS[0], pips: 1 },
+            { color: COLORS[2], pips: 1 },
+            { color: COLORS[1], pips: 1 }
           ]);
         } else {
           renderDice(
@@ -485,77 +605,80 @@
         if (rolling) return;
         rolling = true;
         goBtn.disabled = true;
+        getAudioContext();
 
         const count = Number(diceCountSelect.value);
         const mode = modeSelect.value;
-        const chosenId = colorSelect.value || 'blue';
+        const chosenId = colorSelect.value || 'orange';
         const nextId = randomId(10);
 
         let finalItems;
         let summaryText;
+        let chimeKind = 'loss';
+        let matches = 0;
 
         if (mode === 'color' && count === 4) {
-          const matches = pickWeightedMatches4();
+          matches = pickWeightedMatches4();
           const colors = buildDice4(chosenId, matches);
           finalItems = colors.map(color => ({
             color,
             pips: Math.floor(rand() * 6) + 1
           }));
           summaryText = `${OUTCOMES_4[matches]} (${chosenId.toUpperCase()})`;
+          if (matches === 4) chimeKind = 'jackpot';
+          else if (matches === 1) chimeKind = 'win';
+          else if (matches === 3) chimeKind = 'recolor';
+          else chimeKind = 'loss';
         } else {
           finalItems = Array.from({ length: count }, () => ({
             color: mode === 'color' ? pickColor() : COLORS[2],
             pips: Math.floor(rand() * 6) + 1
           }));
-          const matches = finalItems.filter(x => x.color.id === chosenId).length;
+          matches = finalItems.filter(x => x.color.id === chosenId).length;
           summaryText = mode === 'color' ? `${matches}/${count} (${chosenId.toUpperCase()})` : `${count} dice`;
+          chimeKind = matches > 0 ? 'win' : 'loss';
         }
 
         statusStrip.textContent = 'Rolling...';
         let ticks = 0;
+        const totalTicks = 11;
+
         const spinInterval = setInterval(() => {
           ticks++;
+          playRollTick(ticks);
           const tempItems = Array.from({ length: count }, () => ({
             color: mode === 'color' ? pickColor() : COLORS[2],
             pips: Math.floor(rand() * 6) + 1
           }));
           renderDice(tempItems, true, '');
-          if (ticks >= 10) {
+
+          if (ticks >= totalTicks) {
             clearInterval(spinInterval);
             rollIdEl.textContent = nextId;
-            renderDice(finalItems, false, mode === 'color' ? chosenId : '');
-            statusStrip.textContent = summaryText;
-            history.unshift({
-              id: nextId,
-              summary: summaryText,
-              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-            });
-            if (history.length > 25) history.pop();
-            rolling = false;
-            goBtn.disabled = false;
-          }
-        }, 75);
-      });
 
-      diceCountSelect.addEventListener('change', () => {
-        if (!rolling) {
-          initialState();
-          statusStrip.textContent = '';
-        }
-      });
+            const revealed = Array.from({ length: count }, (_, idx) => ({
+              color: mode === 'color' ? pickColor() : COLORS[2],
+              pips: 1
+            }));
 
-      historyBtn.addEventListener('click', () => {
-        updateHistoryUI();
-        historyModal.classList.add('open');
-      });
+            for (let i = 0; i < count; i++) {
+              setTimeout(() => {
+                revealed[i] = finalItems[i];
+                const isFinal = i === count - 1;
+                renderDice(revealed, !isFinal, isFinal && mode === 'color' ? chosenId : '');
+                playDieLand(i);
 
-      closeModal.addEventListener('click', () => historyModal.classList.remove('open'));
-      historyModal.addEventListener('click', e => {
-        if (e.target === historyModal) historyModal.classList.remove('open');
-      });
-
-      initialState();
-    })();
-  </script>
-</body>
-</html>
+                if (isFinal) {
+                  statusStrip.textContent = summaryText;
+                  playResultChime(chimeKind);
+                  history.unshift({
+                    id: nextId,
+                    summary: summaryText,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                  });
+                  if (history.length > 25) history.pop();
+                  rolling = false;
+                  goBtn.disabled = false;
+                }
+              }, i * 110);
+    
