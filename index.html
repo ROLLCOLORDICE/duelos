@@ -146,10 +146,9 @@ select {
   width: 100%;
   height: 100%;
   border-radius: 10px;
-  display: grid;
-  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-  place-items: center;
-  padding: 10%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: relative;
   overflow: hidden;
   box-shadow:
@@ -165,24 +164,16 @@ select {
   pointer-events: none;
 }
 
-.dado-cell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-}
-
 .dado i {
   display: block;
-  width: clamp(9px, 2.7vw, 15px);
+  width: clamp(14px, 3.8vw, 22px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: radial-gradient(circle at 32% 28%, #ffffff 0%, #f1f5f9 70%, #cbd5e1 100%);
   box-shadow:
     0 2px 3px rgba(0,0,0,.38),
     inset 0 -1px 2px rgba(0,0,0,.22);
+  z-index: 1;
 }
 
 .id-line {
@@ -410,15 +401,6 @@ const COLORS = [
   {id:"yellow", grad:"radial-gradient(circle at 30% 25%, #ffe638 0%, #e8c400 58%, #b39200 100%)"}
 ];
 
-const PIPS = {
-  1:[4],
-  2:[0,8],
-  3:[0,4,8],
-  4:[0,2,6,8],
-  5:[0,2,4,6,8],
-  6:[0,2,3,5,6,8]
-};
-
 const HOUSE_WEIGHTS_4 = [
   {matches: 0, weight: 0.54, label: "NO MATCH (0/4)"},
   {matches: 1, weight: 0.25, label: "WIN (1/4)"},
@@ -478,10 +460,7 @@ function pickWeightedOutcome4() {
 
 function buildDiceForColor(chosenId, count, selectedMode) {
   if (selectedMode !== "color") {
-    return Array.from({length:count}, () => ({
-      color: COLORS[2],
-      pips: randomNumber(6) + 1
-    }));
+    return Array.from({length:count}, () => ({ color: COLORS[2] }));
   }
 
   if (count === 4) {
@@ -499,22 +478,15 @@ function buildDiceForColor(chosenId, count, selectedMode) {
     }
 
     return {
-      items: pool.map(color => ({ color, pips: randomNumber(6) + 1 })),
+      items: pool.map(color => ({ color })),
       matches: outcome.matches,
       label: outcome.label
     };
   }
 
-  const items = Array.from({length:count}, () => ({
-    color: randomColor(),
-    pips: randomNumber(6) + 1
-  }));
+  const items = Array.from({length:count}, () => ({ color: randomColor() }));
   const matches = items.filter(item => item.color.id === chosenId).length;
-  return {
-    items,
-    matches,
-    label: `${matches}/${count} MATCHES`
-  };
+  return { items, matches, label: `${matches}/${count} MATCHES` };
 }
 
 function renderDice(items, isRolling=false, chosen="") {
@@ -529,16 +501,8 @@ function renderDice(items, isRolling=false, chosen="") {
     face.className = "dado-face";
     face.style.background = item.color.grad;
 
-    const active = PIPS[item.pips] || PIPS[1];
-    for (let i = 0; i < 9; i++) {
-      const cell = document.createElement("span");
-      cell.className = "dado-cell";
-      if (active.includes(i)) {
-        const pip = document.createElement("i");
-        cell.appendChild(pip);
-      }
-      face.appendChild(cell);
-    }
+    const pip = document.createElement("i");
+    face.appendChild(pip);
 
     dado.appendChild(face);
     diceStage.appendChild(dado);
@@ -549,8 +513,7 @@ function initialState() {
   const count = Number(diceCount.value);
   const preset = [COLORS[1], COLORS[5], COLORS[1], COLORS[2]];
   const items = Array.from({length:count}, (_, i) => ({
-    color: mode.value === "color" ? preset[i % preset.length] : COLORS[2],
-    pips: 1
+    color: mode.value === "color" ? preset[i % preset.length] : COLORS[2]
   }));
   renderDice(items);
 }
@@ -705,8 +668,7 @@ async function roll() {
     playRattle(ticks);
 
     const temporary = Array.from({length:count}, () => ({
-      color: selectedMode === "color" ? randomColor() : COLORS[2],
-      pips: randomNumber(6) + 1
+      color: selectedMode === "color" ? randomColor() : COLORS[2]
     }));
     renderDice(temporary, true);
 
