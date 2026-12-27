@@ -81,9 +81,10 @@
 
     .dice-stage {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 156px));
+      grid-template-columns: repeat(2, minmax(110px, 156px));
       justify-content: center;
       gap: 16px;
+      min-height: 220px;
       margin-bottom: 20px;
     }
 
@@ -416,6 +417,7 @@
       }
 
       function playRollTick(stepIndex = 0) {
+        try {
         const ctx = getAudioContext();
         if (!ctx) return;
         const now = ctx.currentTime;
@@ -449,6 +451,7 @@
         overtone.start(now);
         osc.stop(now + 0.1);
         overtone.stop(now + 0.06);
+        } catch (_) {}
       }
 
       function playDieLand(index = 0) {
@@ -602,6 +605,7 @@
       }
 
       goBtn.addEventListener('click', () => {
+        try {
         if (rolling) return;
         rolling = true;
         goBtn.disabled = true;
@@ -678,7 +682,4 @@
                   });
                   if (history.length > 25) history.pop();
                   rolling = false;
-                  goBtn.disabled = false;
-                }
-              }, i * 110);
-    
+           
