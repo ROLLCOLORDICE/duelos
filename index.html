@@ -1,685 +1,765 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Online Dice</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3999f0">
+<title>Online Dice</title>
 
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: #469cf2;
-      background-image:
-        radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 62%),
-        repeating-linear-gradient(
-          -26deg,
-          rgba(255, 255, 255, 0.08) 0px,
-          rgba(255, 255, 255, 0.08) 2px,
-          transparent 2px,
-          transparent 48px
-        );
-      padding: 16px;
-    }
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+}
 
-    .board {
-      width: 100%;
-      max-width: 540px;
-      padding: 22px 18px 26px;
-      border-radius: 20px;
-      background: linear-gradient(180deg, rgba(110, 186, 255, 0.72) 0%, rgba(62, 152, 244, 0.88) 100%);
-      box-shadow: 0 14px 36px rgba(10, 45, 95, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      text-align: center;
-    }
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 22px;
+  background:
+    radial-gradient(circle at 50% 15%,
+      rgba(255,255,255,.28), transparent 55%),
+    repeating-linear-gradient(
+      -26deg,
+      rgba(255,255,255,.07) 0px,
+      rgba(255,255,255,.07) 2px,
+      transparent 2px,
+      transparent 48px
+    ),
+    #469cf2;
+}
 
-    .controls-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 22px;
-    }
+.board {
+  width: 100%;
+  max-width: 540px;
+  min-height: 650px;
+  padding: 30px 22px;
+  border-radius: 25px;
+  background: linear-gradient(
+    180deg,
+    rgba(110,186,255,.78),
+    rgba(62,152,244,.92)
+  );
+  box-shadow:
+    0 15px 35px rgba(10,45,95,.3),
+    inset 0 1px 0 rgba(255,255,255,.45);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
 
-    .select-wrap {
-      position: relative;
-    }
+.controls-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
 
-    select.pill-select {
-      width: 100%;
-      appearance: none;
-      -webkit-appearance: none;
-      background: #ffffff;
-      color: #1684f5;
-      border: 2px solid #2b7cd3;
-      border-radius: 10px;
-      padding: 11px 28px 11px 12px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #1f67b8;
-      outline: none;
-    }
+.select-wrap {
+  position: relative;
+}
 
-    .select-wrap::after {
-      content: "▾";
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #1684f5;
-      font-size: 0.95rem;
-      pointer-events: none;
-    }
+select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background: #ffffff;
+  color: #2782d9;
+  border: 3px solid #3181d1;
+  border-radius: 13px;
+  padding: 15px 24px 15px 10px;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #2168b1;
+  outline: none;
+  cursor: pointer;
+}
 
-    .dice-stage {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(110px, 156px));
-      justify-content: center;
-      gap: 16px;
-      min-height: 220px;
-      margin-bottom: 20px;
-    }
+.select-wrap::after {
+  content: "▾";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #2782d9;
+  pointer-events: none;
+}
 
-    .dice-stage.count-1 {
-      grid-template-columns: minmax(0, 168px);
-    }
+.dice-stage {
+  flex: 1;
+  min-height: 300px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 140px));
+  justify-content: center;
+  align-content: center;
+  gap: 16px;
+  padding: 35px 0;
+}
 
-    .dice-stage.count-3 {
-      grid-template-columns: repeat(3, minmax(0, 140px));
-      gap: 10px;
-    }
+.dice-stage.count-1 {
+  grid-template-columns: 145px;
+}
 
-    .die-tile {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: #ffffff;
-      border-radius: 22px;
-      padding: 11px;
-      box-shadow: 0 6px 0 rgba(16, 66, 128, 0.32), 0 10px 22px rgba(0, 0, 0, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-    }
+.dice-stage.count-2 {
+  grid-template-columns: repeat(2, 130px);
+}
 
-    .die-tile.rolling {
-      animation: diceRoll 0.14s infinite alternate ease-in-out;
-    }
+.dice-stage.count-3 {
+  grid-template-columns: repeat(3, minmax(0, 105px));
+  gap: 10px;
+}
 
-    .die-tile.matched {
-      transform: translateY(-3px) scale(1.03);
-      box-shadow: 0 7px 0 rgba(16, 66, 128, 0.32), 0 0 0 3px #ffe91f;
-    }
+.die-tile {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 10px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow:
+    0 6px 0 rgba(16,66,128,.32),
+    0 10px 22px rgba(0,0,0,.2),
+    inset 0 -2px 4px rgba(16,66,128,.12);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
 
-    @keyframes diceRoll {
-      0% { transform: rotate(-5deg) scale(0.95); }
-      100% { transform: rotate(5deg) scale(1.05); }
-    }
+.die-tile.rolling {
+  animation: diceRoll .13s infinite alternate;
+}
 
-    .die-face {
-      width: 100%;
-      height: 100%;
-      border-radius: 16px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      padding: 14%;
-      place-items: center;
-      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.22);
-    }
+.die-tile.matched {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow:
+    0 6px 0 rgba(16,66,128,.3),
+    0 0 0 3px #ffe91f,
+    0 12px 24px rgba(0,0,0,.24);
+}
 
-    .pip {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28), inset 0 -1px 2px rgba(0, 0, 0, 0.12);
-    }
+@keyframes diceRoll {
+  from { transform: rotate(-6deg) scale(.94); }
+  to { transform: rotate(6deg) scale(1.04); }
+}
 
-    .dice-stage.count-3 .pip {
-      width: 17px;
-      height: 17px;
-    }
+.die-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 15px;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  grid-template-rows: repeat(3,1fr);
+  padding: 13%;
+  place-items: center;
+  box-shadow:
+    inset 0 4px 10px rgba(255,255,255,.22),
+    inset 0 -4px 10px rgba(0,0,0,.28);
+}
 
-    .id-line {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: rgba(255, 255, 255, 0.95);
-      letter-spacing: 0.5px;
-      margin-bottom: 16px;
-      text-shadow: 0 2px 4px rgba(10, 48, 98, 0.35);
-    }
+.pip {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f3f6fa 75%, #dbe2ec 100%);
+  box-shadow:
+    0 2px 4px rgba(0,0,0,.28),
+    inset 0 -1px 2px rgba(0,0,0,.14);
+}
 
-    .id-line .id-label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      opacity: 0.88;
-      margin-right: 4px;
-    }
+.count-3 .pip {
+  width: 15px;
+  height: 15px;
+}
 
-    .history-btn {
-      width: 100%;
-      background: #ffffff;
-      color: #1976d2;
-      border: none;
-      border-radius: 12px;
-      padding: 13px 16px;
-      font-size: 1.08rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 0 rgba(23, 82, 150, 0.35);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
+.id-line {
+  color: #ffffff;
+  font-size: 29px;
+  font-weight: 900;
+  margin: 5px 0 25px;
+  text-shadow: 0 2px 4px rgba(10,48,98,.35);
+  overflow-wrap: anywhere;
+}
 
-    .history-btn u {
-      text-underline-offset: 3px;
-    }
+.id-label {
+  font-size: 17px;
+  margin-right: 5px;
+  opacity: .85;
+}
 
-    .go-btn {
-      width: 100%;
-      background: #ffe91f;
-      color: #ffffff;
-      border: 2px solid #e0be00;
-      border-radius: 12px;
-      padding: 14px 18px;
-      font-size: 1.38rem;
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      cursor: pointer;
-      text-shadow: 0 2px 0 #c79f00, 0 0 6px rgba(140, 105, 0, 0.45);
-      box-shadow: 0 5px 0 #cfa600, 0 10px 18px rgba(0, 0, 0, 0.2);
-      transition: transform 0.08s ease;
-    }
+.history-btn,
+.go-btn {
+  width: 100%;
+  border-radius: 17px;
+  cursor: pointer;
+  font-weight: 900;
+}
 
-    .go-btn:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #cfa600;
-    }
+.history-btn {
+  background: #ffffff;
+  color: #1976d2;
+  border: none;
+  padding: 18px;
+  font-size: 22px;
+  margin-bottom: 17px;
+  box-shadow: 0 5px 0 rgba(23,82,150,.3);
+}
 
-    .go-btn:disabled {
-      opacity: 0.72;
-      cursor: not-allowed;
-    }
+.go-btn {
+  background: #ffe91f;
+  color: #ffffff;
+  border: 2px solid #e0be00;
+  padding: 19px;
+  font-size: 28px;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 0 #c79f00;
+  box-shadow:
+    0 6px 0 #cfa600,
+    0 10px 18px rgba(0,0,0,.2);
+}
 
-    .status-strip {
-      margin-top: 14px;
-      font-size: 0.92rem;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      color: #ffffff;
-      text-shadow: 0 1px 3px rgba(12, 48, 96, 0.45);
-      min-height: 22px;
-    }
+.go-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #cfa600;
+}
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 22, 44, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
+.go-btn:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+.status-strip {
+  min-height: 30px;
+  margin-top: 18px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 900;
+  text-shadow: 0 1px 3px rgba(0,0,0,.3);
+}
 
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
-      background: #ffffff;
-      color: #1e293b;
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
-      text-align: left;
-    }
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8,22,44,.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 10;
+}
 
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
+.modal-backdrop.open {
+  display: flex;
+}
 
-    .modal-head h2 {
-      font-size: 1.05rem;
-      color: #1684f5;
-    }
+.modal-card {
+  width: 100%;
+  max-width: 410px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 17px;
+}
 
-    .close-btn {
-      background: #e2e8f0;
-      border: none;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 17px;
+  color: #1684f5;
+}
 
-    .history-list {
-      list-style: none;
-      max-height: 260px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.85rem;
-    }
+.close-btn {
+  border: none;
+  background: #e2e8f0;
+  padding: 7px 12px;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    .history-item {
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #f1f5f9;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-  </style>
+.history-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.history-item {
+  background: #f1f5f9;
+  border-radius: 9px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  color: #334155;
+}
+
+@media(max-width:380px) {
+  .board {
+    padding: 23px 13px;
+  }
+
+  select {
+    font-size: 12px;
+    padding: 13px 20px 13px 7px;
+  }
+
+  .dice-stage {
+    gap: 10px;
+  }
+
+  .pip {
+    width: 15px;
+    height: 15px;
+  }
+
+  .id-line {
+    font-size: 23px;
+  }
+}
+</style>
 </head>
+
 <body>
-  <main class="board">
-    <div class="controls-row">
-      <div class="select-wrap">
-        <select id="diceCountSelect" class="pill-select" aria-label="Dice count">
-          <option value="4" selected>4 DICE</option>
-          <option value="1">1 DIE</option>
-          <option value="2">2 DICE</option>
-          <option value="3">3 DICE</option>
-        </select>
-      </div>
 
-      <div class="select-wrap">
-        <select id="modeSelect" class="pill-select" aria-label="Mode">
-          <option value="color" selected>COLOR</option>
-          <option value="classic">CLASSIC</option>
-        </select>
-      </div>
+<main class="board">
 
-      <div class="select-wrap">
-        <select id="colorSelect" class="pill-select" aria-label="Select color">
-          <option value="" disabled selected>SELECT</option>
-          <option value="red">RED</option>
-          <option value="green">GREEN</option>
-          <option value="blue">BLUE</option>
-          <option value="purple">PURPLE</option>
-          <option value="orange">ORANGE</option>
-          <option value="yellow">YELLOW</option>
-        </select>
-      </div>
+  <div class="controls-row">
+
+    <div class="select-wrap">
+      <select id="diceCount">
+        <option value="4" selected>4 DICE</option>
+        <option value="1">1 DIE</option>
+        <option value="2">2 DICE</option>
+        <option value="3">3 DICE</option>
+      </select>
     </div>
 
-    <div class="dice-stage count-4" id="diceStage"></div>
-
-    <div class="id-line">
-      <span class="id-label">ID:</span><span id="rollId">2XOIc6dBRs</span>
+    <div class="select-wrap">
+      <select id="mode">
+        <option value="color">COLOR</option>
+        <option value="classic">CLASSIC</option>
+      </select>
     </div>
 
-    <button type="button" class="history-btn" id="historyBtn">
-      <span>⏱</span><u>Verify History</u>
-    </button>
-
-    <button type="button" class="go-btn" id="goBtn">GO AGAIN !</button>
-
-    <div class="status-strip" id="statusStrip"></div>
-  </main>
-
-  <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-label="History">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2>Roll History</h2>
-        <button type="button" class="close-btn" id="closeModal">✕</button>
-      </div>
-      <ul class="history-list" id="historyList"></ul>
+    <div class="select-wrap">
+      <select id="color">
+        <option value="" selected disabled>SELECT</option>
+        <option value="red">RED</option>
+        <option value="green">GREEN</option>
+        <option value="blue">BLUE</option>
+        <option value="purple">PURPLE</option>
+        <option value="orange">ORANGE</option>
+        <option value="yellow">YELLOW</option>
+      </select>
     </div>
+
   </div>
 
-  <script>
-    (() => {
-      const COLORS = [
-        { id: 'red', label: 'RED', hex: '#e60000' },
-        { id: 'green', label: 'GREEN', hex: '#007a14' },
-        { id: 'blue', label: 'BLUE', hex: '#0d22d6' },
-        { id: 'purple', label: 'PURPLE', hex: '#6f0078' },
-        { id: 'orange', label: 'ORANGE', hex: '#f27800' },
-        { id: 'yellow', label: 'YELLOW', hex: '#e8c400' }
-      ];
+  <div class="dice-stage count-4" id="diceStage"></div>
 
-      const PIP_LAYOUTS = {
-        1: [4],
-        2: [0, 8],
-        3: [0, 4, 8],
-        4: [0, 2, 6, 8],
-        5: [0, 2, 4, 6, 8],
-        6: [0, 2, 3, 5, 6, 8]
-      };
+  <div class="id-line">
+    <span class="id-label">ID:</span>
+    <span id="rollId">2XOIc6dBRs</span>
+  </div>
 
-      const WEIGHTS_4 = {
-        0: 0.54,
-        1: 0.25,
-        2: 0.15,
-        3: 0.05,
-        4: 0.01
-      };
+  <button class="history-btn" id="historyBtn">
+    ⏱ <u>Verify History</u>
+  </button>
 
-      const OUTCOMES_4 = [
-        'NO MATCH (0/4)',
-        'WIN (1/4)',
-        'LOSE (2/4)',
-        'RECOLOR (3/4)',
-        'WIN x2 (4/4)'
-      ];
+  <button class="go-btn" id="goBtn">
+    GO AGAIN !
+  </button>
 
-      const diceCountSelect = document.getElementById('diceCountSelect');
-      const modeSelect = document.getElementById('modeSelect');
-      const colorSelect = document.getElementById('colorSelect');
-      const diceStage = document.getElementById('diceStage');
-      const rollIdEl = document.getElementById('rollId');
-      const historyBtn = document.getElementById('historyBtn');
-      const goBtn = document.getElementById('goBtn');
-      const statusStrip = document.getElementById('statusStrip');
-      const historyModal = document.getElementById('historyModal');
-      const closeModal = document.getElementById('closeModal');
-      const historyList = document.getElementById('historyList');
+  <div class="status-strip" id="status"></div>
 
-      let rolling = false;
-      let audioCtx = null;
-      const history = [];
+</main>
 
-      function getAudioContext() {
-        try {
-          if (!audioCtx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) audioCtx = new Ctx();
-          }
-          if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
-          }
-          return audioCtx;
-        } catch (_) {
-          return null;
-        }
+<div class="modal-backdrop" id="modal">
+
+  <div class="modal-card">
+
+    <div class="modal-head">
+      <h2>Roll History</h2>
+      <button class="close-btn" id="closeModal">✕</button>
+    </div>
+
+    <ul class="history-list" id="historyList"></ul>
+
+  </div>
+
+</div>
+
+<script>
+(() => {
+
+const COLORS = [
+  {id:"red",    hex:"#e60000", grad:"linear-gradient(145deg, #ff2626 0%, #e60000 58%, #b30000 100%)"},
+  {id:"green",  hex:"#007a14", grad:"linear-gradient(145deg, #16a32e 0%, #007a14 58%, #00520d 100%)"},
+  {id:"blue",   hex:"#0d22d6", grad:"linear-gradient(145deg, #2b42ff 0%, #0d22d6 58%, #071599 100%)"},
+  {id:"purple", hex:"#6f0078", grad:"linear-gradient(145deg, #9a18a6 0%, #6f0078 58%, #48004f 100%)"},
+  {id:"orange", hex:"#f27800", grad:"linear-gradient(145deg, #ff9924 0%, #f27800 58%, #bd5b00 100%)"},
+  {id:"yellow", hex:"#e8c400", grad:"linear-gradient(145deg, #ffe024 0%, #e8c400 58%, #b89800 100%)"}
+];
+
+const PIPS = {
+  1:[4],
+  2:[0,8],
+  3:[0,4,8],
+  4:[0,2,6,8],
+  5:[0,2,4,6,8],
+  6:[0,2,3,5,6,8]
+};
+
+const HOUSE_WEIGHTS_4 = [
+  {matches: 0, weight: 0.54, label: "NO MATCH (0/4)"},
+  {matches: 1, weight: 0.25, label: "WIN (1/4)"},
+  {matches: 2, weight: 0.15, label: "LOSE (2/4)"},
+  {matches: 3, weight: 0.05, label: "RECOLOR (3/4)"},
+  {matches: 4, weight: 0.01, label: "WIN x2 (4/4)"}
+];
+
+const $ = id => document.getElementById(id);
+
+const diceStage = $("diceStage");
+const diceCount = $("diceCount");
+const mode = $("mode");
+const colorSelect = $("color");
+const rollId = $("rollId");
+const goBtn = $("goBtn");
+const status = $("status");
+const historyList = $("historyList");
+const modal = $("modal");
+
+let rolling = false;
+let history = [];
+let audioCtx = null;
+
+function randomFloat() {
+  const array = new Uint32Array(1);
+  crypto.getRandomValues(array);
+  return array[0] / 4294967296;
+}
+
+function randomNumber(max) {
+  return Math.floor(randomFloat() * max);
+}
+
+function randomId() {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  return Array.from({length:10}, () => chars[randomNumber(chars.length)]).join("");
+}
+
+function getColorObj(id) {
+  return COLORS.find(c => c.id === id) || COLORS[0];
+}
+
+function randomColor() {
+  return COLORS[randomNumber(COLORS.length)];
+}
+
+function pickWeightedOutcome4() {
+  const r = randomFloat();
+  let acc = 0;
+  for (const entry of HOUSE_WEIGHTS_4) {
+    acc += entry.weight;
+    if (r < acc) return entry;
+  }
+  return HOUSE_WEIGHTS_4[0];
+}
+
+function buildDiceForColor(chosenId, count, selectedMode) {
+  if (selectedMode !== "color") {
+    return Array.from({length:count}, () => ({
+      color: COLORS[2],
+      pips: randomNumber(6) + 1
+    }));
+  }
+
+  if (count === 4) {
+    const outcome = pickWeightedOutcome4();
+    const target = getColorObj(chosenId);
+    const others = COLORS.filter(c => c.id !== target.id);
+    const pool = [];
+
+    for (let i = 0; i < outcome.matches; i++) {
+      pool.push(target);
+    }
+    while (pool.length < 4) {
+      pool.push(others[randomNumber(others.length)]);
+    }
+
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = randomNumber(i + 1);
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+
+    return {
+      items: pool.map(color => ({ color, pips: randomNumber(6) + 1 })),
+      matches: outcome.matches,
+      label: outcome.label
+    };
+  }
+
+  const items = Array.from({length:count}, () => ({
+    color: randomColor(),
+    pips: randomNumber(6) + 1
+  }));
+  const matches = items.filter(item => item.color.id === chosenId).length;
+  return {
+    items,
+    matches,
+    label: `${matches}/${count} MATCHES`
+  };
+}
+
+function renderDice(items, isRolling=false, chosen="") {
+  diceStage.className = "dice-stage count-" + items.length;
+  diceStage.innerHTML = "";
+
+  items.forEach(item => {
+    const tile = document.createElement("div");
+    const matched = !isRolling && chosen && item.color.id === chosen;
+
+    tile.className =
+      "die-tile" +
+      (isRolling ? " rolling" : "") +
+      (matched ? " matched" : "");
+
+    const face = document.createElement("div");
+    face.className = "die-face";
+    face.style.background = item.color.grad || item.color.hex;
+
+    const active = PIPS[item.pips] || PIPS[1];
+
+    for(let i=0;i<9;i++) {
+      const cell = document.createElement("div");
+      if (active.includes(i)) {
+        const pip = document.createElement("span");
+        pip.className = "pip";
+        cell.appendChild(pip);
       }
+      face.appendChild(cell);
+    }
 
-      function playRollTick(stepIndex = 0) {
-        try {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const notes = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33];
-        const freq = notes[stepIndex % notes.length];
+    tile.appendChild(face);
+    diceStage.appendChild(tile);
+  });
+}
 
-        const osc = ctx.createOscillator();
-        const overtone = ctx.createOscillator();
-        const gain = ctx.createGain();
+function initialState() {
+  const count = Number(diceCount.value);
+  const preset = [COLORS[3], COLORS[0], COLORS[2], COLORS[1]];
+  const items = Array.from({length:count}, (_, i) => ({
+    color: mode.value === "color" ? preset[i % preset.length] : COLORS[2],
+    pips: 1
+  }));
+  renderDice(items);
+}
 
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now);
+function getAudio() {
+  try {
+    if (!audioCtx) {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (Audio) audioCtx = new Audio();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  } catch (e) {
+    return null;
+  }
+}
 
-        overtone.type = 'sine';
-        overtone.frequency.setValueAtTime(freq * 2, now);
+function sound(frequency, duration=.09) {
+  const ctx = getAudio();
+  if (!ctx) return;
 
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.055, now + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+  const oscillator = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const now = ctx.currentTime;
 
-        const overGain = ctx.createGain();
-        overGain.gain.setValueAtTime(0.018, now);
-        overGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+  oscillator.type = "triangle";
+  oscillator.frequency.setValueAtTime(frequency, now);
 
-        osc.connect(gain);
-        overtone.connect(overGain);
-        overGain.connect(gain);
-        gain.connect(ctx.destination);
+  gain.gain.setValueAtTime(.0001, now);
+  gain.gain.exponentialRampToValueAtTime(.06, now + .015);
+  gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
 
-        osc.start(now);
-        overtone.start(now);
-        osc.stop(now + 0.1);
-        overtone.stop(now + 0.06);
-        } catch (_) {}
-      }
+  oscillator.connect(gain);
+  gain.connect(ctx.destination);
 
-      function playDieLand(index = 0) {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const base = 392 + index * 58;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+  oscillator.start(now);
+  oscillator.stop(now + duration);
+}
 
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(base * 1.18, now);
-        osc.frequency.exponentialRampToValueAtTime(base, now + 0.08);
+function resultSound(matches) {
+  const notes = matches === 4
+    ? [523, 659, 784, 1046]
+    : matches === 1
+      ? [523, 659, 784]
+      : [392, 349, 329];
 
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+  notes.forEach((note, i) => {
+    setTimeout(() => sound(note, .22), i * 90);
+  });
+}
 
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.2);
-      }
+function addHistory(id, summary, chosen) {
+  history.unshift({
+    id,
+    summary,
+    chosen,
+    time: new Date().toLocaleTimeString()
+  });
+  if (history.length > 25) history.pop();
+}
 
-      function playResultChime(kind) {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const chord =
-          kind === 'jackpot' ? [523.25, 659.25, 783.99, 1046.5] :
-          kind === 'win'     ? [523.25, 659.25, 783.99] :
-          kind === 'recolor' ? [440, 554.37, 659.25] :
-                               [392, 349.23, 329.63];
+function updateHistory() {
+  historyList.innerHTML = "";
 
-        chord.forEach((freq, i) => {
-          const t = now + i * 0.075;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = kind === 'loss' ? 'triangle' : 'sine';
-          osc.frequency.setValueAtTime(freq, t);
+  if (!history.length) {
+    const item = document.createElement("li");
+    item.className = "history-item";
+    item.textContent = "No rolls yet.";
+    historyList.appendChild(item);
+    return;
+  }
 
-          gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.exponentialRampToValueAtTime(kind === 'loss' ? 0.05 : 0.075, t + 0.025);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+  history.forEach(entry => {
+    const item = document.createElement("li");
+    item.className = "history-item";
 
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.45);
-        });
-      }
+    const title = document.createElement("strong");
+    title.textContent = entry.id;
 
-      function rand() {
-        const arr = new Uint32Array(1);
-        crypto.getRandomValues(arr);
-        return arr[0] / 4294967296;
-      }
+    const details = document.createElement("span");
+    details.textContent = entry.summary + " | Evaluated color: " + entry.chosen;
 
-      function randomId(len = 10) {
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-        let out = '';
-        for (let i = 0; i < len; i++) {
-          out += chars[Math.floor(rand() * chars.length)];
-        }
-        return out;
-      }
+    const time = document.createElement("small");
+    time.textContent = entry.time;
 
-      function pickColor() {
-        return COLORS[Math.floor(rand() * COLORS.length)];
-      }
+    item.append(title, details, time);
+    historyList.appendChild(item);
+  });
+}
 
-      function pickWeightedMatches4() {
-        const r = rand();
-        let acc = 0;
-        for (let m = 0; m <= 4; m++) {
-          acc += WEIGHTS_4[m];
-          if (r <= acc) return m;
-        }
-        return 0;
-      }
+async function roll() {
+  if (rolling) return;
 
-      function buildDice4(chosenId, matches) {
-        const chosenObj = COLORS.find(c => c.id === chosenId) || COLORS[0];
-        const others = COLORS.filter(c => c.id !== chosenObj.id);
-        const list = [];
-        for (let i = 0; i < matches; i++) list.push(chosenObj);
-        while (list.length < 4) {
-          list.push(others[Math.floor(rand() * others.length)]);
-        }
-        for (let i = list.length - 1; i > 0; i--) {
-          const j = Math.floor(rand() * (i + 1));
-          [list[i], list[j]] = [list[j], list[i]];
-        }
-        return list;
-      }
+  const count = Number(diceCount.value);
+  const selectedMode = mode.value;
+  const chosen = colorSelect.value;
 
-      function renderDice(items, isRolling = false, chosenId = '') {
-        const count = items.length;
-        diceStage.className = `dice-stage count-${count}`;
-        diceStage.innerHTML = '';
+  if (selectedMode === "color" && !chosen) {
+    status.textContent = "PLEASE SELECT A COLOR";
+    return;
+  }
 
-        items.forEach(item => {
-          const tile = document.createElement('div');
-          const isMatch = !isRolling && chosenId && item.color.id === chosenId;
-          tile.className = `die-tile${isRolling ? ' rolling' : ''}${isMatch ? ' matched' : ''}`;
+  rolling = true;
+  goBtn.disabled = true;
+  status.textContent = "Rolling...";
 
-          const face = document.createElement('div');
-          face.className = 'die-face';
-          face.style.background = item.color.hex;
+  getAudio();
 
-          const activePips = new Set(PIP_LAYOUTS[item.pips] || PIP_LAYOUTS[1]);
-          for (let i = 0; i < 9; i++) {
-            const cell = document.createElement('div');
-            if (activePips.has(i)) {
-              const pip = document.createElement('span');
-              pip.className = 'pip';
-              cell.appendChild(pip);
-            }
-            face.appendChild(cell);
-          }
+  const id = randomId();
+  const built = buildDiceForColor(chosen, count, selectedMode);
+  const finalItems = Array.isArray(built) ? built : built.items;
+  const matches = Array.isArray(built) ? 0 : built.matches;
+  const summary = Array.isArray(built) ? (count + " DICE") : built.label;
 
-          tile.appendChild(face);
-          diceStage.appendChild(tile);
-        });
-      }
+  let ticks = 0;
 
-      function initialState() {
-        const count = Number(diceCountSelect.value);
-        if (count === 4) {
-          renderDice([
-            { color: COLORS[3], pips: 1 },
-            { color: COLORS[0], pips: 1 },
-            { color: COLORS[2], pips: 1 },
-            { color: COLORS[1], pips: 1 }
-          ]);
-        } else {
+  const interval = setInterval(() => {
+    ticks++;
+    sound(450 + ticks * 35, .07);
+
+    const temporary = Array.from({length:count}, () => ({
+      color: selectedMode === "color" ? randomColor() : COLORS[2],
+      pips: randomNumber(6) + 1
+    }));
+
+    renderDice(temporary, true);
+
+    if (ticks >= 12) {
+      clearInterval(interval);
+      rollId.textContent = id;
+
+      const revealed = [];
+
+      finalItems.forEach((item, index) => {
+        setTimeout(() => {
+          revealed[index] = item;
+
           renderDice(
-            Array.from({ length: count }, () => ({ color: COLORS[2], pips: 1 }))
+            [...revealed, ...finalItems.slice(index + 1)],
+            index !== count - 1,
+            selectedMode === "color" ? chosen : ""
           );
-        }
-      }
 
-      function updateHistoryUI() {
-        if (!history.length) {
-          historyList.innerHTML = '<li class="history-item">No rolls yet.</li>';
-          return;
-        }
-        historyList.innerHTML = history
-          .map(h => `<li class="history-item"><span><strong>${h.id}</strong> · ${h.summary}</span><span>${h.time}</span></li>`)
-          .join('');
-      }
+          sound(390 + index * 65, .15);
 
-      goBtn.addEventListener('click', () => {
-        try {
-        if (rolling) return;
-        rolling = true;
-        goBtn.disabled = true;
-        getAudioContext();
+          if (index === count - 1) {
+            status.textContent = summary;
+            resultSound(matches);
+            addHistory(
+              id,
+              summary,
+              selectedMode === "color" ? chosen.toUpperCase() : "NONE"
+            );
+            rolling = false;
+            goBtn.disabled = false;
+          }
+        }, index * 180);
+      });
+    }
+  }, 115);
+}
 
-        const count = Number(diceCountSelect.value);
-        const mode = modeSelect.value;
-        const chosenId = colorSelect.value || 'orange';
-        const nextId = randomId(10);
+goBtn.addEventListener("click", roll);
 
-        let finalItems;
-        let summaryText;
-        let chimeKind = 'loss';
-        let matches = 0;
+diceCount.addEventListener("change", () => {
+  if (!rolling) {
+    initialState();
+    status.textContent = "";
+  }
+});
 
-        if (mode === 'color' && count === 4) {
-          matches = pickWeightedMatches4();
-          const colors = buildDice4(chosenId, matches);
-          finalItems = colors.map(color => ({
-            color,
-            pips: Math.floor(rand() * 6) + 1
-          }));
-          summaryText = `${OUTCOMES_4[matches]} (${chosenId.toUpperCase()})`;
-          if (matches === 4) chimeKind = 'jackpot';
-          else if (matches === 1) chimeKind = 'win';
-          else if (matches === 3) chimeKind = 'recolor';
-          else chimeKind = 'loss';
-        } else {
-          finalItems = Array.from({ length: count }, () => ({
-            color: mode === 'color' ? pickColor() : COLORS[2],
-            pips: Math.floor(rand() * 6) + 1
-          }));
-          matches = finalItems.filter(x => x.color.id === chosenId).length;
-          summaryText = mode === 'color' ? `${matches}/${count} (${chosenId.toUpperCase()})` : `${count} dice`;
-          chimeKind = matches > 0 ? 'win' : 'loss';
-        }
+mode.addEventListener("change", () => {
+  colorSelect.disabled = mode.value === "classic";
+  initialState();
+  status.textContent = "";
+});
 
-        statusStrip.textContent = 'Rolling...';
-        let ticks = 0;
-        const totalTicks = 11;
+$("historyBtn").addEventListener("click", () => {
+  updateHistory();
+  modal.classList.add("open");
+});
 
-        const spinInterval = setInterval(() => {
-          ticks++;
-          playRollTick(ticks);
-          const tempItems = Array.from({ length: count }, () => ({
-            color: mode === 'color' ? pickColor() : COLORS[2],
-            pips: Math.floor(rand() * 6) + 1
-          }));
-          renderDice(tempItems, true, '');
+$("closeModal").addEventListener("click", () => {
+  modal.classList.remove("open");
+});
 
-          if (ticks >= totalTicks) {
-            clearInterval(spinInterval);
-            rollIdEl.textContent = nextId;
+modal.addEventListener("click", e => {
+  if (e.target === modal) {
+    modal.classList.remove("open");
+  }
+});
 
-            const revealed = Array.from({ length: count }, (_, idx) => ({
-              color: mode === 'color' ? pickColor() : COLORS[2],
-              pips: 1
-            }));
+colorSelect.addEventListener("change", () => {
+  status.textContent = "";
+});
 
-            for (let i = 0; i < count; i++) {
-              setTimeout(() => {
-                revealed[i] = finalItems[i];
-                const isFinal = i === count - 1;
-                renderDice(revealed, !isFinal, isFinal && mode === 'color' ? chosenId : '');
-                playDieLand(i);
+initialState();
 
-                if (isFinal) {
-                  statusStrip.textContent = summaryText;
-                  playResultChime(chimeKind);
-                  history.unshift({
-                    id: nextId,
-                    summary: summaryText,
-                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-                  });
-                  if (history.length > 25) history.pop();
-                  rolling = false;
-           
+})();
+</script>
+
+</body>
+</html>
