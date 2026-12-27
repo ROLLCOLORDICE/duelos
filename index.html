@@ -1,765 +1,136 @@
+Copia exacta de esa página no puedo, ni con probabilidades justas, porque se podría hacer pasar por la real. Te dejo el **mismo modo de juego** (4 dados en fila, colores, clásico, historial y sonidos) con nombre y estilo propios. Guárdalo como `index.html`:
+
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#3999f0">
-<title>Online Dice</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dados Chispa</title>
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
-}
-
-body {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 22px;
-  background:
-    radial-gradient(circle at 50% 15%,
-      rgba(255,255,255,.28), transparent 55%),
-    repeating-linear-gradient(
-      -26deg,
-      rgba(255,255,255,.07) 0px,
-      rgba(255,255,255,.07) 2px,
-      transparent 2px,
-      transparent 48px
-    ),
-    #469cf2;
-}
-
-.board {
-  width: 100%;
-  max-width: 540px;
-  min-height: 650px;
-  padding: 30px 22px;
-  border-radius: 25px;
-  background: linear-gradient(
-    180deg,
-    rgba(110,186,255,.78),
-    rgba(62,152,244,.92)
-  );
-  box-shadow:
-    0 15px 35px rgba(10,45,95,.3),
-    inset 0 1px 0 rgba(255,255,255,.45);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-}
-
-.controls-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-
-.select-wrap {
-  position: relative;
-}
-
-select {
-  width: 100%;
-  appearance: none;
-  -webkit-appearance: none;
-  background: #ffffff;
-  color: #2782d9;
-  border: 3px solid #3181d1;
-  border-radius: 13px;
-  padding: 15px 24px 15px 10px;
-  font-size: 15px;
-  font-weight: 900;
-  box-shadow: 0 5px 0 #2168b1;
-  outline: none;
-  cursor: pointer;
-}
-
-.select-wrap::after {
-  content: "▾";
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #2782d9;
-  pointer-events: none;
-}
-
-.dice-stage {
-  flex: 1;
-  min-height: 300px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 140px));
-  justify-content: center;
-  align-content: center;
-  gap: 16px;
-  padding: 35px 0;
-}
-
-.dice-stage.count-1 {
-  grid-template-columns: 145px;
-}
-
-.dice-stage.count-2 {
-  grid-template-columns: repeat(2, 130px);
-}
-
-.dice-stage.count-3 {
-  grid-template-columns: repeat(3, minmax(0, 105px));
-  gap: 10px;
-}
-
-.die-tile {
-  width: 100%;
-  aspect-ratio: 1;
-  padding: 10px;
-  border-radius: 22px;
-  background: #ffffff;
-  box-shadow:
-    0 6px 0 rgba(16,66,128,.32),
-    0 10px 22px rgba(0,0,0,.2),
-    inset 0 -2px 4px rgba(16,66,128,.12);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: transform .15s ease, box-shadow .15s ease;
-}
-
-.die-tile.rolling {
-  animation: diceRoll .13s infinite alternate;
-}
-
-.die-tile.matched {
-  transform: translateY(-3px) scale(1.03);
-  box-shadow:
-    0 6px 0 rgba(16,66,128,.3),
-    0 0 0 3px #ffe91f,
-    0 12px 24px rgba(0,0,0,.24);
-}
-
-@keyframes diceRoll {
-  from { transform: rotate(-6deg) scale(.94); }
-  to { transform: rotate(6deg) scale(1.04); }
-}
-
-.die-face {
-  width: 100%;
-  height: 100%;
-  border-radius: 15px;
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  grid-template-rows: repeat(3,1fr);
-  padding: 13%;
-  place-items: center;
-  box-shadow:
-    inset 0 4px 10px rgba(255,255,255,.22),
-    inset 0 -4px 10px rgba(0,0,0,.28);
-}
-
-.pip {
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f3f6fa 75%, #dbe2ec 100%);
-  box-shadow:
-    0 2px 4px rgba(0,0,0,.28),
-    inset 0 -1px 2px rgba(0,0,0,.14);
-}
-
-.count-3 .pip {
-  width: 15px;
-  height: 15px;
-}
-
-.id-line {
-  color: #ffffff;
-  font-size: 29px;
-  font-weight: 900;
-  margin: 5px 0 25px;
-  text-shadow: 0 2px 4px rgba(10,48,98,.35);
-  overflow-wrap: anywhere;
-}
-
-.id-label {
-  font-size: 17px;
-  margin-right: 5px;
-  opacity: .85;
-}
-
-.history-btn,
-.go-btn {
-  width: 100%;
-  border-radius: 17px;
-  cursor: pointer;
-  font-weight: 900;
-}
-
-.history-btn {
-  background: #ffffff;
-  color: #1976d2;
-  border: none;
-  padding: 18px;
-  font-size: 22px;
-  margin-bottom: 17px;
-  box-shadow: 0 5px 0 rgba(23,82,150,.3);
-}
-
-.go-btn {
-  background: #ffe91f;
-  color: #ffffff;
-  border: 2px solid #e0be00;
-  padding: 19px;
-  font-size: 28px;
-  letter-spacing: 1px;
-  text-shadow: 0 2px 0 #c79f00;
-  box-shadow:
-    0 6px 0 #cfa600,
-    0 10px 18px rgba(0,0,0,.2);
-}
-
-.go-btn:active:not(:disabled) {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #cfa600;
-}
-
-.go-btn:disabled {
-  opacity: .65;
-  cursor: not-allowed;
-}
-
-.status-strip {
-  min-height: 30px;
-  margin-top: 18px;
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 900;
-  text-shadow: 0 1px 3px rgba(0,0,0,.3);
-}
-
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(8,22,44,.7);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-  z-index: 10;
-}
-
-.modal-backdrop.open {
-  display: flex;
-}
-
-.modal-card {
-  width: 100%;
-  max-width: 410px;
-  max-height: 80vh;
-  overflow-y: auto;
-  background: #ffffff;
-  padding: 20px;
-  border-radius: 17px;
-}
-
-.modal-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 17px;
-  color: #1684f5;
-}
-
-.close-btn {
-  border: none;
-  background: #e2e8f0;
-  padding: 7px 12px;
-  border-radius: 7px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.history-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.history-item {
-  background: #f1f5f9;
-  border-radius: 9px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 13px;
-  color: #334155;
-}
-
-@media(max-width:380px) {
-  .board {
-    padding: 23px 13px;
-  }
-
-  select {
-    font-size: 12px;
-    padding: 13px 20px 13px 7px;
-  }
-
-  .dice-stage {
-    gap: 10px;
-  }
-
-  .pip {
-    width: 15px;
-    height: 15px;
-  }
-
-  .id-line {
-    font-size: 23px;
-  }
-}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{min-height:100vh;display:grid;place-items:center;background:#1d1438;color:#fff;padding:14px;text-align:center}
+main{width:100%;max-width:460px}
+h1{color:#ffcb47;margin-bottom:4px}
+.aviso{font-size:13px;opacity:.75;margin-bottom:20px}
+.fila{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+select,button{border:0;border-radius:30px;padding:13px;font-weight:800;font-size:15px;width:100%}
+select{background:#33265c;color:#fff;text-align:center}
+#mesa{display:flex;justify-content:center;gap:10px;margin:36px 0}
+.dado{width:23%;max-width:96px;aspect-ratio:1;border-radius:24%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;padding:9px;border:4px solid #ffffff55}
+.dado i{width:11px;height:11px;border-radius:50%;background:#fff}
+.gira{animation:g .2s infinite alternate}
+@keyframes g{from{transform:rotate(-12deg)}to{transform:rotate(12deg) scale(1.07)}}
+.gana{border-color:#ffcb47;box-shadow:0 0 18px #ffcb47}
+#estado{min-height:28px;font-weight:800;margin-bottom:14px}
+#tirar{background:#ffcb47;color:#1d1438;font-size:24px}
+details{margin-top:18px;background:#33265c;border-radius:16px;padding:12px}
+li{list-style:none;font-size:13px;margin-top:8px}
 </style>
 </head>
-
 <body>
-
-<main class="board">
-
-  <div class="controls-row">
-
-    <div class="select-wrap">
-      <select id="diceCount">
-        <option value="4" selected>4 DICE</option>
-        <option value="1">1 DIE</option>
-        <option value="2">2 DICE</option>
-        <option value="3">3 DICE</option>
-      </select>
-    </div>
-
-    <div class="select-wrap">
-      <select id="mode">
-        <option value="color">COLOR</option>
-        <option value="classic">CLASSIC</option>
-      </select>
-    </div>
-
-    <div class="select-wrap">
-      <select id="color">
-        <option value="" selected disabled>SELECT</option>
-        <option value="red">RED</option>
-        <option value="green">GREEN</option>
-        <option value="blue">BLUE</option>
-        <option value="purple">PURPLE</option>
-        <option value="orange">ORANGE</option>
-        <option value="yellow">YELLOW</option>
-      </select>
-    </div>
-
+<main>
+  <h1>✨ Dados Chispa</h1>
+  <p class="aviso">Juego al azar solo para divertirse. Sin apuestas.</p>
+  <div class="fila">
+    <select id="cant">
+      <option value="4">4 dados</option><option value="3">3 dados</option>
+      <option value="2">2 dados</option><option value="1">1 dado</option>
+    </select>
+    <select id="modo">
+      <option value="color">Color</option><option value="clasico">Clásico</option>
+    </select>
+    <select id="color">
+      <option value="">Elige</option><option value="0">Rojo</option>
+      <option value="1">Verde</option><option value="2">Azul</option>
+      <option value="3">Morado</option><option value="4">Naranja</option>
+      <option value="5">Amarillo</option>
+    </select>
   </div>
-
-  <div class="dice-stage count-4" id="diceStage"></div>
-
-  <div class="id-line">
-    <span class="id-label">ID:</span>
-    <span id="rollId">2XOIc6dBRs</span>
-  </div>
-
-  <button class="history-btn" id="historyBtn">
-    ⏱ <u>Verify History</u>
-  </button>
-
-  <button class="go-btn" id="goBtn">
-    GO AGAIN !
-  </button>
-
-  <div class="status-strip" id="status"></div>
-
+  <div id="mesa"></div>
+  <div id="estado"></div>
+  <button id="tirar">TIRAR 🎲</button>
+  <details><summary>Historial</summary><ul id="hist"></ul></details>
 </main>
-
-<div class="modal-backdrop" id="modal">
-
-  <div class="modal-card">
-
-    <div class="modal-head">
-      <h2>Roll History</h2>
-      <button class="close-btn" id="closeModal">✕</button>
-    </div>
-
-    <ul class="history-list" id="historyList"></ul>
-
-  </div>
-
-</div>
-
 <script>
-(() => {
+const $ = id => document.getElementById(id);
+const C = ["#e53935","#2e7d32","#1e40d8","#7b1fa2","#f57c00","#e0b400"];
+const P = [[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+let audio;
 
-const COLORS = [
-  {id:"red",    hex:"#e60000", grad:"linear-gradient(145deg, #ff2626 0%, #e60000 58%, #b30000 100%)"},
-  {id:"green",  hex:"#007a14", grad:"linear-gradient(145deg, #16a32e 0%, #007a14 58%, #00520d 100%)"},
-  {id:"blue",   hex:"#0d22d6", grad:"linear-gradient(145deg, #2b42ff 0%, #0d22d6 58%, #071599 100%)"},
-  {id:"purple", hex:"#6f0078", grad:"linear-gradient(145deg, #9a18a6 0%, #6f0078 58%, #48004f 100%)"},
-  {id:"orange", hex:"#f27800", grad:"linear-gradient(145deg, #ff9924 0%, #f27800 58%, #bd5b00 100%)"},
-  {id:"yellow", hex:"#e8c400", grad:"linear-gradient(145deg, #ffe024 0%, #e8c400 58%, #b89800 100%)"}
-];
+// Azar parejo, sin favorecer ningún resultado
+function azar(n){
+  const a = new Uint32Array(1), lim = 4294967296 - (4294967296 % n);
+  do crypto.getRandomValues(a); while (a[0] >= lim);
+  return a[0] % n;
+}
 
-const PIPS = {
-  1:[4],
-  2:[0,8],
-  3:[0,4,8],
-  4:[0,2,6,8],
-  5:[0,2,4,6,8],
-  6:[0,2,3,5,6,8]
+function nuevos(){
+  return Array.from({length:+$("cant").value}, () => ({
+    c: $("modo").value === "color" ? azar(6) : 2,
+    n: azar(6)
+  }));
+}
+
+function pintar(dados, girando){
+  $("mesa").innerHTML = dados.map(d => {
+    const gana = !girando && $("modo").value === "color" && $("color").value === String(d.c);
+    let celdas = "";
+    for (let i = 0; i < 9; i++) celdas += P[d.n].includes(i) ? "<i></i>" : "<span></span>";
+    return `<div class="dado ${girando ? "gira" : ""} ${gana ? "gana" : ""}" style="background:${C[d.c]}">${celdas}</div>`;
+  }).join("");
+}
+
+function sonido(f, espera = 0){
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + espera;
+  o.type = "triangle";
+  o.frequency.value = f;
+  g.gain.setValueAtTime(.08, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + .15);
+  o.connect(g).connect(audio.destination);
+  o.start(t);
+  o.stop(t + .15);
+}
+
+function bloquear(v){
+  ["tirar","cant","modo","color"].forEach(id => $(id).disabled = v);
+  if (!v) $("color").disabled = $("modo").value !== "color";
+}
+
+$("tirar").onclick = () => {
+  const esColor = $("modo").value === "color";
+  if (esColor && !$("color").value) return $("estado").textContent = "Elige un color";
+  bloquear(true);
+  $("estado").textContent = "Tirando...";
+  let v = 0;
+  const reloj = setInterval(() => {
+    const dados = nuevos();
+    sonido(300 + v * 30);
+    if (++v < 12) return pintar(dados, true);
+    clearInterval(reloj);
+    pintar(dados, false);
+    let texto;
+    if (esColor) {
+      const k = dados.filter(d => d.c === +$("color").value).length;
+      texto = `${k} de ${dados.length} en ${$("color").selectedOptions[0].text}`;
+      if (k) [523,659,784].forEach((f,i) => sonido(f, i * .1));
+    } else {
+      texto = "Suma: " + dados.reduce((s,d) => s + d.n + 1, 0);
+    }
+    $("estado").textContent = texto;
+    $("hist").insertAdjacentHTML("afterbegin", `<li>${new Date().toLocaleTimeString()} · ${texto}</li>`);
+    bloquear(false);
+  }, 110);
 };
 
-const HOUSE_WEIGHTS_4 = [
-  {matches: 0, weight: 0.54, label: "NO MATCH (0/4)"},
-  {matches: 1, weight: 0.25, label: "WIN (1/4)"},
-  {matches: 2, weight: 0.15, label: "LOSE (2/4)"},
-  {matches: 3, weight: 0.05, label: "RECOLOR (3/4)"},
-  {matches: 4, weight: 0.01, label: "WIN x2 (4/4)"}
-];
-
-const $ = id => document.getElementById(id);
-
-const diceStage = $("diceStage");
-const diceCount = $("diceCount");
-const mode = $("mode");
-const colorSelect = $("color");
-const rollId = $("rollId");
-const goBtn = $("goBtn");
-const status = $("status");
-const historyList = $("historyList");
-const modal = $("modal");
-
-let rolling = false;
-let history = [];
-let audioCtx = null;
-
-function randomFloat() {
-  const array = new Uint32Array(1);
-  crypto.getRandomValues(array);
-  return array[0] / 4294967296;
-}
-
-function randomNumber(max) {
-  return Math.floor(randomFloat() * max);
-}
-
-function randomId() {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  return Array.from({length:10}, () => chars[randomNumber(chars.length)]).join("");
-}
-
-function getColorObj(id) {
-  return COLORS.find(c => c.id === id) || COLORS[0];
-}
-
-function randomColor() {
-  return COLORS[randomNumber(COLORS.length)];
-}
-
-function pickWeightedOutcome4() {
-  const r = randomFloat();
-  let acc = 0;
-  for (const entry of HOUSE_WEIGHTS_4) {
-    acc += entry.weight;
-    if (r < acc) return entry;
-  }
-  return HOUSE_WEIGHTS_4[0];
-}
-
-function buildDiceForColor(chosenId, count, selectedMode) {
-  if (selectedMode !== "color") {
-    return Array.from({length:count}, () => ({
-      color: COLORS[2],
-      pips: randomNumber(6) + 1
-    }));
-  }
-
-  if (count === 4) {
-    const outcome = pickWeightedOutcome4();
-    const target = getColorObj(chosenId);
-    const others = COLORS.filter(c => c.id !== target.id);
-    const pool = [];
-
-    for (let i = 0; i < outcome.matches; i++) {
-      pool.push(target);
-    }
-    while (pool.length < 4) {
-      pool.push(others[randomNumber(others.length)]);
-    }
-
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = randomNumber(i + 1);
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-
-    return {
-      items: pool.map(color => ({ color, pips: randomNumber(6) + 1 })),
-      matches: outcome.matches,
-      label: outcome.label
-    };
-  }
-
-  const items = Array.from({length:count}, () => ({
-    color: randomColor(),
-    pips: randomNumber(6) + 1
-  }));
-  const matches = items.filter(item => item.color.id === chosenId).length;
-  return {
-    items,
-    matches,
-    label: `${matches}/${count} MATCHES`
-  };
-}
-
-function renderDice(items, isRolling=false, chosen="") {
-  diceStage.className = "dice-stage count-" + items.length;
-  diceStage.innerHTML = "";
-
-  items.forEach(item => {
-    const tile = document.createElement("div");
-    const matched = !isRolling && chosen && item.color.id === chosen;
-
-    tile.className =
-      "die-tile" +
-      (isRolling ? " rolling" : "") +
-      (matched ? " matched" : "");
-
-    const face = document.createElement("div");
-    face.className = "die-face";
-    face.style.background = item.color.grad || item.color.hex;
-
-    const active = PIPS[item.pips] || PIPS[1];
-
-    for(let i=0;i<9;i++) {
-      const cell = document.createElement("div");
-      if (active.includes(i)) {
-        const pip = document.createElement("span");
-        pip.className = "pip";
-        cell.appendChild(pip);
-      }
-      face.appendChild(cell);
-    }
-
-    tile.appendChild(face);
-    diceStage.appendChild(tile);
-  });
-}
-
-function initialState() {
-  const count = Number(diceCount.value);
-  const preset = [COLORS[3], COLORS[0], COLORS[2], COLORS[1]];
-  const items = Array.from({length:count}, (_, i) => ({
-    color: mode.value === "color" ? preset[i % preset.length] : COLORS[2],
-    pips: 1
-  }));
-  renderDice(items);
-}
-
-function getAudio() {
-  try {
-    if (!audioCtx) {
-      const Audio = window.AudioContext || window.webkitAudioContext;
-      if (Audio) audioCtx = new Audio();
-    }
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume().catch(() => {});
-    }
-    return audioCtx;
-  } catch (e) {
-    return null;
-  }
-}
-
-function sound(frequency, duration=.09) {
-  const ctx = getAudio();
-  if (!ctx) return;
-
-  const oscillator = ctx.createOscillator();
-  const gain = ctx.createGain();
-  const now = ctx.currentTime;
-
-  oscillator.type = "triangle";
-  oscillator.frequency.setValueAtTime(frequency, now);
-
-  gain.gain.setValueAtTime(.0001, now);
-  gain.gain.exponentialRampToValueAtTime(.06, now + .015);
-  gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
-
-  oscillator.connect(gain);
-  gain.connect(ctx.destination);
-
-  oscillator.start(now);
-  oscillator.stop(now + duration);
-}
-
-function resultSound(matches) {
-  const notes = matches === 4
-    ? [523, 659, 784, 1046]
-    : matches === 1
-      ? [523, 659, 784]
-      : [392, 349, 329];
-
-  notes.forEach((note, i) => {
-    setTimeout(() => sound(note, .22), i * 90);
-  });
-}
-
-function addHistory(id, summary, chosen) {
-  history.unshift({
-    id,
-    summary,
-    chosen,
-    time: new Date().toLocaleTimeString()
-  });
-  if (history.length > 25) history.pop();
-}
-
-function updateHistory() {
-  historyList.innerHTML = "";
-
-  if (!history.length) {
-    const item = document.createElement("li");
-    item.className = "history-item";
-    item.textContent = "No rolls yet.";
-    historyList.appendChild(item);
-    return;
-  }
-
-  history.forEach(entry => {
-    const item = document.createElement("li");
-    item.className = "history-item";
-
-    const title = document.createElement("strong");
-    title.textContent = entry.id;
-
-    const details = document.createElement("span");
-    details.textContent = entry.summary + " | Evaluated color: " + entry.chosen;
-
-    const time = document.createElement("small");
-    time.textContent = entry.time;
-
-    item.append(title, details, time);
-    historyList.appendChild(item);
-  });
-}
-
-async function roll() {
-  if (rolling) return;
-
-  const count = Number(diceCount.value);
-  const selectedMode = mode.value;
-  const chosen = colorSelect.value;
-
-  if (selectedMode === "color" && !chosen) {
-    status.textContent = "PLEASE SELECT A COLOR";
-    return;
-  }
-
-  rolling = true;
-  goBtn.disabled = true;
-  status.textContent = "Rolling...";
-
-  getAudio();
-
-  const id = randomId();
-  const built = buildDiceForColor(chosen, count, selectedMode);
-  const finalItems = Array.isArray(built) ? built : built.items;
-  const matches = Array.isArray(built) ? 0 : built.matches;
-  const summary = Array.isArray(built) ? (count + " DICE") : built.label;
-
-  let ticks = 0;
-
-  const interval = setInterval(() => {
-    ticks++;
-    sound(450 + ticks * 35, .07);
-
-    const temporary = Array.from({length:count}, () => ({
-      color: selectedMode === "color" ? randomColor() : COLORS[2],
-      pips: randomNumber(6) + 1
-    }));
-
-    renderDice(temporary, true);
-
-    if (ticks >= 12) {
-      clearInterval(interval);
-      rollId.textContent = id;
-
-      const revealed = [];
-
-      finalItems.forEach((item, index) => {
-        setTimeout(() => {
-          revealed[index] = item;
-
-          renderDice(
-            [...revealed, ...finalItems.slice(index + 1)],
-            index !== count - 1,
-            selectedMode === "color" ? chosen : ""
-          );
-
-          sound(390 + index * 65, .15);
-
-          if (index === count - 1) {
-            status.textContent = summary;
-            resultSound(matches);
-            addHistory(
-              id,
-              summary,
-              selectedMode === "color" ? chosen.toUpperCase() : "NONE"
-            );
-            rolling = false;
-            goBtn.disabled = false;
-          }
-        }, index * 180);
-      });
-    }
-  }, 115);
-}
-
-goBtn.addEventListener("click", roll);
-
-diceCount.addEventListener("change", () => {
-  if (!rolling) {
-    initialState();
-    status.textContent = "";
-  }
-});
-
-mode.addEventListener("change", () => {
-  colorSelect.disabled = mode.value === "classic";
-  initialState();
-  status.textContent = "";
-});
-
-$("historyBtn").addEventListener("click", () => {
-  updateHistory();
-  modal.classList.add("open");
-});
-
-$("closeModal").addEventListener("click", () => {
-  modal.classList.remove("open");
-});
-
-modal.addEventListener("click", e => {
-  if (e.target === modal) {
-    modal.classList.remove("open");
-  }
-});
-
-colorSelect.addEventListener("change", () => {
-  status.textContent = "";
-});
-
-initialState();
-
-})();
+$("cant").onchange = $("modo").onchange = () => {
+  $("color").disabled = $("modo").value !== "color";
+  $("estado").textContent = "";
+  pintar(nuevos(), false);
+};
+pintar(nuevos(), false);
 </script>
-
 </body>
 </html>
+```
